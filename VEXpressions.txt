@@ -1,0 +1,195 @@
+attribwrangle/snippet
+  Points() Print String
+  `points( -1, 0, "name" )`
+
+attribwrangle/snippet
+  Fit Range
+  float old_min = chf( "old_min" );
+  float old_max = chf( "old_max" );
+  float new_min = chf( "new_min" );
+  float new_max = chf( "new_max" );
+
+  fit( @val, old_min, old_max, new_min, new_max );
+  
+attribwrangle/snippet
+  Fit Range Random
+  float min = chf( "min" );
+  float max = chf( "max" );
+  int seed_1 = chi( "seed_1" );
+
+  f@attrib = fit01( rand( @ptnum, seed_1 ), min, max );
+
+attribwrangle/snippet
+  Name Attribute From ID
+  s@name = sprintf( "piece%g", @id );
+
+attribwrangle/snippet
+  Random Threshold
+  float threshold = chf( "threshold" );
+  int seed_1 = chi( "seed_1" );
+
+  if( rand( @ptnum, seed_1 ) > threshold ) {
+    
+  }
+
+attribwrangle/snippet
+  Random Scale
+  float min_x     = chf( "minimum_x" );
+  float max_x     = chf( "maximum_x" );
+  float min_y     = chf( "minimum_y" );
+  float max_y     = chf( "maximum_y" );
+  float min_z     = chf( "minimum_z" );
+  float max_z     = chf( "maximum_z" );
+
+  float rand_x    = chramp( "x_bias", rand( @ptnum, 12345 ) );
+  float rand_y    = chramp( "y_bias", rand( @ptnum, 23456 ) );
+  float rand_z    = chramp( "z_bias", rand( @ptnum, 34567 ) );
+
+
+  v@scale;
+  v@scale.x       = fit01( rand_x, min_x, max_x );
+  v@scale.y       = fit01( rand_y, min_y, max_y );
+  v@scale.z       = fit01( rand_z, min_z, max_z );
+
+attribwrangle/snippet
+  Random Axis Alignment
+  int direction = int(random(@ptnum, chi("seed")) * 6);
+  
+  // Define the 6 axis-aligned orientations as matrices
+  matrix3 orientations[];
+  
+  orientations[0] = {0, 1, 0,  -1, 0, 0,  0, 0, 1};  // +X
+  orientations[1] = {0,-1, 0,   1, 0, 0,  0, 0, 1};  // -X
+  orientations[2] = {1, 0, 0,   0, 1, 0,  0, 0, 1};  // +Y
+  orientations[3] = {-1,0, 0,   0,-1, 0,  0, 0, 1};  // -Y
+  orientations[4] = {1, 0, 0,   0, 0, 1,  0,-1, 0};  // +Z
+  orientations[5] = {1, 0, 0,   0, 0,-1,  0, 1, 0};  // -Z
+  
+  // Convert to quaternion
+  p@orient = normalize(quaternion(orientations[direction]));
+
+attribwrangle/snippet
+  PCFind
+  float radius    = chf( "maximum_search_radius" );
+  int max_pts     = chi( "maximum_points" );
+
+  int pts[]       = pcfind( 0, "P", @P, radius, max_pts );
+
+  foreach( int pt; pts ) {
+    vector pos    = point( 0, "P", pt );
+  }
+
+attribwrangle/snippet
+  Custom Curve Based on Curveu
+  float height =      ( @curveu * chf("frequency") + chf("offset") ) % 1;
+  height =            fit01( chramp("remap", height), -1, 1 );
+  @P.y =              height * chf("height");
+
+attribwrangle/snippet
+  Random Rotation Matrix
+  int seed1       = chi( "seed_01" );
+  float min1      = chf( "min_01" );
+  float max1      = chf( "max_01" );
+
+  int seed2       = chi( "seed_02" );
+  float min2      = chf( "min_02" );
+  float max2      = chf( "max_02" );
+
+  int seed3       = chi( "seed_03" );
+  float min3      = chf( "min_03" );
+  float max3      = chf( "max_03" );
+
+  vector angle;
+
+  angle.x         = fit01( rand( @ptnum, seed1), min1, max1 );
+  angle.y         = fit01( rand( @ptnum, seed2), min2, max2 );
+  angle.z         = fit01( rand( @ptnum, seed3), min3, max3 );
+
+  angle           = radians( angle );
+
+  vector4 q       = eulertoquaternion( angle, 0 );
+  matrix3 r       = qconvert( q );
+  matrix m        = set( r );
+
+attribwrangle/snippet
+  Triangle Wave
+  float two_pi    = 2 * $PI;
+  float wave      = 2 / $PI * asin( sin( two_pi * @Frame * chf("period") ) );
+  wave            = chramp( "shape", fit11( wave, 0, 1 ) );
+
+attribwrangle/snippet
+  UV Cull (Uniform)
+  float expand        = chf( "expand" );
+
+  if( v@cull.x == 0 || v@cull.x == 0 )
+    removepoint( 0, @ptnum );
+  if( v@cull.x <= 0-expand || v@cull.x >= 1+expand )
+    removepoint( 0, @ptnum );
+  if( v@cull.y <= 0-expand || v@cull.y >= 1+expand )
+    removepoint( 0, @ptnum );
+
+attribwrangle/snippet
+  UV Cull (Non-uniform)
+  float expand_1      = chf( "expand_up" );
+  float expand_2      = chf( "expand_down" );
+  float expand_3      = chf( "expand_left" );
+  float expand_4      = chf( "expand_right" );
+
+  if( v@cull.x == 0 || v@cull.x == 0 )
+    removepoint( 0, @ptnum );
+  if( v@cull.x <= 0-expand_3 || v@cull.x >= 1+expand_4 )
+    removepoint( 0, @ptnum );
+  if( v@cull.y <= 0-expand_2 || v@cull.y >= 1+expand_1 )
+    removepoint( 0, @ptnum );
+
+attribwrangle/snippet
+  Create Camera Path
+  matrix cam_matrix       = optransform( chs("camera") );
+  vector null             = set( 0, 0, 0 );
+  vector pos              = cracktransform( 0, 0, 0, null, cam_matrix );
+  vector r                = cracktransform( 0, 0, 1, null, cam_matrix );
+
+  vector offset           = chv("offset");
+
+  vector dir              = ((pos * invert(cam_matrix)) + offset) * cam_matrix;
+
+  int pt1                 = addpoint( 0, pos );
+  int pt2                 = addpoint( 0, dir );
+  
+  addprim( 0, "polyline", pt1, pt2 );
+
+attribwrangle/snippet
+  Extract cracktransform
+  #define XFORM_SRT       0  // Scale Rotate Translate
+  #define XFORM_XYZ       0 // Rx Ry Rz
+
+  matrix xform  = detail( 0, "xform" );
+
+  vector t, r, s;
+
+  int trs     = XFORM_XYZ; //Transform Order
+  int xyz     = XFORM_SRT; //Rotation Order
+  vector p    = set(0,0,0); //pivot for crack/extracting transforms
+  cracktransform(trs, xyz, p, xform, t, r, s);
+
+  addpointattrib( 0, "rot", r );
+  addpointattrib( 0, "pscale", s.x );
+
+
+
+
+attribwrangle/snippet
+  Plexus
+  float distance  = chf("max_distance");
+  int max_points  = chi("max_points");
+  float min_dist  = chf("min_distance");
+  
+  int pts[]       = nearpoints( 0, @P, distance, max_points );
+
+  foreach( int pt; pts ) {
+    if( pt!=@ptnum && f@constellation==0 ) {
+      if( distance( @P, point(0, "P", pt) ) > min_dist ) {
+        addprim( 0, "polyline", @ptnum, pt );
+      }
+    }
+  }
