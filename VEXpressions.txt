@@ -53,20 +53,59 @@ attribwrangle/snippet
 
 attribwrangle/snippet
   Random Axis Alignment
-  int direction = int(random(@ptnum, chi("seed")) * 6);
+  // Add control over which axes to allow
+  int allow_x = chi("allow_x");
+  int allow_y = chi("allow_y");
+  int allow_z = chi("allow_z");
   
-  // Define the 6 axis-aligned orientations as matrices
-  matrix3 orientations[];
+  // Build valid orientations array dynamically
+  matrix3 all_orientations[] = {
+      {0, 1, 0,  -1, 0, 0,  0, 0, 1},  // +X
+      {0,-1, 0,   1, 0, 0,  0, 0, 1},  // -X
+      {1, 0, 0,   0, 1, 0,  0, 0, 1},  // +Y
+      {-1,0, 0,   0,-1, 0,  0, 0, 1},  // -Y
+      {1, 0, 0,   0, 0, 1,  0,-1, 0},  // +Z
+      {1, 0, 0,   0, 0,-1,  0, 1, 0}   // -Z
+  };
   
-  orientations[0] = {0, 1, 0,  -1, 0, 0,  0, 0, 1};  // +X
-  orientations[1] = {0,-1, 0,   1, 0, 0,  0, 0, 1};  // -X
-  orientations[2] = {1, 0, 0,   0, 1, 0,  0, 0, 1};  // +Y
-  orientations[3] = {-1,0, 0,   0,-1, 0,  0, 0, 1};  // -Y
-  orientations[4] = {1, 0, 0,   0, 0, 1,  0,-1, 0};  // +Z
-  orientations[5] = {1, 0, 0,   0, 0,-1,  0, 1, 0};  // -Z
+  matrix3 valid_orientations[];
+  int orientation_ids[];  // Track which orientation was used
   
-  // Convert to quaternion
-  p@orient = normalize(quaternion(orientations[direction]));
+  if(allow_x) { 
+      append(valid_orientations, all_orientations[0]);
+      append(orientation_ids, 0);
+      append(valid_orientations, all_orientations[1]);
+      append(orientation_ids, 1);
+  }
+  if(allow_y) { 
+      append(valid_orientations, all_orientations[2]);
+      append(orientation_ids, 2);
+      append(valid_orientations, all_orientations[3]);
+      append(orientation_ids, 3);
+  }
+  if(allow_z) { 
+      append(valid_orientations, all_orientations[4]);
+      append(orientation_ids, 4);
+      append(valid_orientations, all_orientations[5]);
+      append(orientation_ids, 5);
+  }
+  
+  int direction = int(random(@ptnum, chi("seed")) * len(valid_orientations));
+  p@orient = normalize(quaternion(valid_orientations[direction]));
+  
+  // Color visualization
+  int visualize = chi("visualize_axis");
+  if(visualize) {
+      int axis_id = orientation_ids[direction];
+      
+      if(axis_id == 0 || axis_id == 1) {
+          v@Cd = {1, 0, 0};  // Red for X
+      } else if(axis_id == 2 || axis_id == 3) {
+          v@Cd = {0, 1, 0};  // Green for Y
+      } else if(axis_id == 4 || axis_id == 5) {
+          v@Cd = {0, 0, 1};  // Blue for Z
+      }
+  }
 
 attribwrangle/snippet
   PCFind
